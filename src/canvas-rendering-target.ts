@@ -2,18 +2,25 @@ import { Size } from './size.js';
 import { Binding as CanvasElementBitmapSizeBinding } from './canvas-element-bitmap-size.js';
 
 /**
+ * A 2D drawing context the rendering target can draw with.
+ *
  * @experimental
  */
-export interface MediaCoordinatesRenderingScope {
-	readonly context: CanvasRenderingContext2D;
+export type CanvasRenderingContext2DLike = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+/**
+ * @experimental
+ */
+export interface MediaCoordinatesRenderingScope<TContext extends CanvasRenderingContext2DLike = CanvasRenderingContext2D> {
+	readonly context: TContext;
 	readonly mediaSize: Size;
 }
 
 /**
  * @experimental
  */
-export interface BitmapCoordinatesRenderingScope {
-	readonly context: CanvasRenderingContext2D;
+export interface BitmapCoordinatesRenderingScope<TContext extends CanvasRenderingContext2DLike = CanvasRenderingContext2D> {
+	readonly context: TContext;
 	readonly mediaSize: Size;
 	readonly bitmapSize: Size;
 	readonly horizontalPixelRatio: number;
@@ -21,14 +28,17 @@ export interface BitmapCoordinatesRenderingScope {
 }
 
 /**
+ * Draws in media or bitmap coordinates with a 2D context of a canvas element or of an `OffscreenCanvas`.
+ * The context type defaults to the one of a canvas element.
+ *
  * @experimental
  */
-export class CanvasRenderingTarget2D {
-	private readonly _context: CanvasRenderingContext2D;
+export class CanvasRenderingTarget2D<TContext extends CanvasRenderingContext2DLike = CanvasRenderingContext2D> {
+	private readonly _context: TContext;
 	private readonly _mediaSize: Size;
 	private readonly _bitmapSize: Size;
 
-	public constructor(context: CanvasRenderingContext2D, mediaSize: Size, bitmapSize: Size) {
+	public constructor(context: TContext, mediaSize: Size, bitmapSize: Size) {
 		if (mediaSize.width === 0 || mediaSize.height === 0) {
 			throw new TypeError('Rendering target could only be created on a media with positive width and height');
 		}
@@ -43,7 +53,7 @@ export class CanvasRenderingTarget2D {
 		this._context = context;
 	}
 
-	public useMediaCoordinateSpace<T>(f: (scope: MediaCoordinatesRenderingScope) => T): T {
+	public useMediaCoordinateSpace<T>(f: (scope: MediaCoordinatesRenderingScope<TContext>) => T): T {
 		try {
 			this._context.save();
 			// do not use resetTransform to support old versions of Edge
@@ -58,7 +68,7 @@ export class CanvasRenderingTarget2D {
 		}
 	}
 
-	public useBitmapCoordinateSpace<T>(f: (scope: BitmapCoordinatesRenderingScope) => T): T {
+	public useBitmapCoordinateSpace<T>(f: (scope: BitmapCoordinatesRenderingScope<TContext>) => T): T {
 		try {
 			this._context.save();
 			// do not use resetTransform to support old versions of Edge

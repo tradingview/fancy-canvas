@@ -8,6 +8,7 @@ export {
 } from './canvas-element-bitmap-size.js';
 export {
 	CanvasRenderingTarget2D,
+	CanvasRenderingContext2DLike,
 	MediaCoordinatesRenderingScope,
 	BitmapCoordinatesRenderingScope,
 	createCanvasRenderingTarget2D,
